@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Eterea</string>
+    <string name="title_activity_main">Eterea</string>
+    <string name="package_name">it.eterea.clienti</string>
+    <string name="custom_url_scheme">it.eterea.clienti</string>
+</resources>

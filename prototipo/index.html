@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prenotazioni salone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and elegant: a salon's own booking app, ready to try
+   IDEA the salon's appointment book: the client's phone on one side, the owner's agenda on the other
+   PICTURE the working client app inside a phone frame, live, next to the owner panel
+   COLOUR white ground, deep berry as the dominant field, blush as support, sage green only for "confermato"
+   TYPE DM Serif Display for titles + Figtree for text
+   LAYOUT laptop: berry band with title, then phone (left) and owner panel (right); phone: switch between the two views */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170d12);--ink:light-dark(#22141a,#f6eaee);--soft:light-dark(#6d5a62,#c4adb6);--berry:light-dark(#7a1f3d,#d9668c);--berryInk:#fff;--blush:light-dark(#f8e4e3,#2c1720);--line:light-dark(#ead5d8,#3c2530);--card:light-dark(#fff,#20131a);--ok:light-dark(#2f6b4f,#7cc9a3);--okbg:light-dark(#e3f1e8,#16291f);--wait:light-dark(#8a5a00,#f0c062);--waitbg:light-dark(#fdf1d8,#2e2410);--no:light-dark(#a12a2a,#f08a8a);--wa:light-dark(#e7f6dc,#1d3317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.top{background:var(--berry);color:var(--berryInk);padding:22px max(4vw,16px) 26px}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.4vw,48px);color:#fff}
+.top p{margin:6px 0 0;opacity:.88;max-width:60ch}
+.seg{display:none;background:rgba(255,255,255,.16);border-radius:99px;padding:4px}
+.seg button{color:#fff;padding:10px 18px;border-radius:99px;min-height:44px;font-weight:600}
+.seg button.on{background:#fff;color:#7a1f3d}
+.wrap{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 48px;display:grid;grid-template-columns:400px minmax(0,1fr);gap:36px;align-items:start}
+.lbl{font-weight:600;color:var(--soft);font-size:14px;margin:0 0 10px}
+.phone{border:10px solid light-dark(#1c1216,#000);border-radius:42px;height:780px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 40px -24px rgba(60,10,30,.5);position:sticky;top:16px}
+.sb{display:flex;justify-content:space-between;padding:8px 22px 4px;font-size:13px;font-weight:600}
+.scr{flex:1;overflow-y:auto;padding:4px 18px 18px}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--card)}
+.tabs button{flex:1;padding:10px 4px 12px;font-size:13px;font-weight:600;color:var(--soft);min-height:52px;position:relative}
+.tabs button.on{color:var(--berry)}
+.dot{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--berry);color:var(--berryInk);font-size:12px;line-height:20px;text-align:center;margin-left:4px}
+.hello{background:var(--blush);margin:4px -18px 16px;padding:18px}
+.hello h2{font-size:30px}
+.hello p{margin:4px 0 0;color:var(--soft)}
+.f{display:block;margin:0 0 14px;font-weight:600;font-size:14px}
+.f input,.f select{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;min-height:46px;font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border-radius:14px;font-weight:700;background:var(--berry);color:var(--berryInk)}
+.btn.w{width:100%}
+.btn.ghost{background:transparent;color:var(--berry);border:1.5px solid var(--berry)}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px;border-radius:12px}
+.btn:disabled{opacity:.4;cursor:default}
+.svc{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:var(--card)}
+.svc b{display:block;font-weight:600}
+.svc small{color:var(--soft)}
+.svc .pr{font-family:"DM Serif Display",serif;font-size:22px;white-space:nowrap;color:var(--berry)}
+.svc.on{border-color:var(--berry);box-shadow:inset 0 0 0 1px var(--berry)}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin-bottom:6px}
+.day{flex:none;scroll-snap-align:start;width:58px;padding:8px 0;border-radius:14px;border:1px solid var(--line);text-align:center;background:var(--card)}
+.day small{display:block;font-size:12px;color:var(--soft);text-transform:capitalize}
+.day b{font-size:20px;display:block;line-height:1.2}
+.day.on{background:var(--berry);border-color:var(--berry);color:var(--berryInk)}
+.day.on small{color:inherit}
+.day:disabled{opacity:.35}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.slot{min-height:44px;border-radius:12px;border:1px solid var(--line);font-weight:600;background:var(--card);white-space:nowrap}
+.slot.on{background:var(--berry);color:var(--berryInk);border-color:var(--berry)}
+.back{color:var(--berry);font-weight:600;min-height:44px;padding:0}
+.empty{color:var(--soft);padding:14px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.p-pending{background:var(--waitbg);color:var(--wait)}.p-ok{background:var(--okbg);color:var(--ok)}.p-no{background:var(--blush);color:var(--no)}
+.appt{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.appt h3{font-size:20px;margin:6px 0 2px}
+.appt p{margin:0;color:var(--soft)}
+.chat{background:var(--blush);margin:0 -18px;padding:14px 18px;min-height:100%}
+.wahead{display:flex;gap:10px;align-items:center;margin:0 -18px 0;padding:10px 18px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-weight:600}
+.av{width:34px;height:34px;border-radius:50%;background:var(--berry);color:var(--berryInk);display:grid;place-items:center;font-family:"DM Serif Display",serif;font-size:18px}
+.bub{background:var(--wa);border-radius:4px 14px 14px 14px;padding:10px 12px;margin:0 30px 10px 0;font-size:15px;white-space:pre-line;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.bub small{display:block;text-align:right;color:var(--soft);font-size:12px;margin-top:4px}
+.bub.sched{opacity:.7;border:1px dashed var(--soft);background:transparent}
+.owner{border:1px solid var(--line);border-radius:22px;background:var(--card);overflow:hidden}
+.otabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-bottom:1px solid var(--line);background:var(--blush)}
+.otabs button{padding:8px 14px;border-radius:99px;font-weight:600;min-height:44px}
+.otabs button.on{background:var(--berry);color:var(--berryInk)}
+.otabs button.on .dot{background:#fff;color:#7a1f3d}
+.ob{padding:20px clamp(16px,2.4vw,28px) 26px}
+.ob h2{font-size:clamp(28px,3vw,36px);margin-bottom:4px}
+.ob .sub{color:var(--soft);margin:0 0 18px}
+.req{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.req .t{font-family:"DM Serif Display",serif;font-size:28px;line-height:1;white-space:nowrap}
+.req .t small{display:block;font-family:Figtree,sans-serif;font-size:13px;color:var(--soft);text-transform:capitalize}
+.req .who b{display:block}
+.req .who span{color:var(--soft);font-size:14px}
+.req .act{display:flex;gap:8px;flex-wrap:wrap;justify-content:end}
+.agenda{list-style:none;margin:0;padding:0}
+.agenda li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.agenda .h{font-family:"DM Serif Display",serif;font-size:26px;line-height:1;white-space:nowrap}
+.agenda .h small{display:block;font-family:Figtree,sans-serif;font-size:13px;color:var(--soft);margin-top:4px}
+.agenda .pend{opacity:.8}
+.agenda .pend .h{color:var(--wait)}
+.agenda .gap{color:var(--soft);font-size:14px}
+.hrs{width:100%;border-collapse:collapse}
+.hrs td,.hrs th{padding:8px 6px;border-top:1px solid var(--line);text-align:left;font-size:15px}
+.hrs th{font-size:13px;color:var(--soft);font-weight:600}
+.hrs input[type=time]{padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;width:7.2em}
+.hrs input:disabled{opacity:.35}
+.tog{display:flex;align-items:center;gap:8px;font-weight:600;text-transform:capitalize;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--berry)}
+.svcs input{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;width:100%}
+.svcs td:nth-child(2) input,.svcs td:nth-child(3) input{width:5.5em}
+.x{color:var(--no);font-weight:700;min-height:40px;padding:0 8px}
+.log{border-top:1px solid var(--line);padding:12px 0}
+.log b{font-size:14px}
+.log p{margin:4px 0 0;white-space:pre-line;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--soft);margin:16px 0 0}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:1000px){
+ .seg{display:flex}
+ .wrap{grid-template-columns:minmax(0,1fr);padding-top:20px}
+ .app[data-v=cli] .ocol,.app[data-v=own] .pcol{display:none}
+ .pcol{max-width:430px;width:100%;margin:auto}
+ .lbl{display:none}
+}
+@media(max-width:600px){
+ .phone{border:0;border-radius:0;height:auto;min-height:70vh;box-shadow:none;position:static}
+ .sb{display:none}.scr{padding:4px 2px 18px}.hello,.chat,.wahead{margin-left:-2px;margin-right:-2px}
+ .wrap{padding:0 16px 40px}
+ .req{grid-template-columns:auto minmax(0,1fr)}.req .act{grid-column:1/-1;justify-content:start}
+ .agenda li{grid-template-columns:64px minmax(0,1fr)}.agenda li>.pill{grid-column:2}
+ .hrs th:nth-child(4),.hrs td:nth-child(4){display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-v="cli">
+<header class="top"><div class="in">
+ <div><h1>Prenotazioni del salone</h1>
+ <p>Prova l'app delle tue clienti e il tuo pannello di gestione. Prenota dal telefono, conferma dal pannello: la cliente riceve la conferma e un promemoria un'ora prima come notifiche dell'app, gratis.</p></div>
+ <div class="seg" role="tablist"><button id="sCli" class="on">App cliente</button><button id="sOwn">Il mio pannello</button></div>
+</div></header>
+<main class="wrap">
+ <section class="pcol"><p class="lbl">App della cliente</p>
+  <div class="phone"><div class="sb"><span id="clock">9:41</span><span>5G ▮▮▮</span></div>
+   <div class="scr" id="scr"></div>
+   <nav class="tabs" id="ctabs"></nav></div>
+ </section>
+ <section class="ocol"><p class="lbl">Il tuo pannello di gestione</p>
+  <div class="owner"><nav class="otabs" id="otabs"></nav><div class="ob" id="ob"></div></div>
+  <p class="note">Prototipo dimostrativo: servizi, prezzi e clienti sono di esempio, i dati restano solo in questo browser e le notifiche sono simulate dentro la pagina. <button class="back" id="reset">Ripristina i dati di esempio</button></p>
+ </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pk=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const toM=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const fm=m=>`${Math.floor(m/60)}:${pad(m%60)}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const longD=k=>pk(k).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+const shortD=k=>pk(k).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+const today=()=>key(new Date());
+const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const WD=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const LS='salone-demo-v4';
+const dm=k=>{const d=pk(k);return d.toLocaleDateString('it-IT',{weekday:'short'})+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+
+function seed(){
+ const hours=WD.map((_,i)=>({on:i>=2&&i<=6,from:'09:00',to:i==6?'17:00':'19:00',bf:'13:00',bt:'14:00'}));
+ const services=[{id:'s1',n:'Pulizia viso profonda',d:60,p:50},{id:'s2',n:'Manicure semipermanente',d:45,p:30},{id:'s3',n:'Pedicure estetico',d:60,p:35},{id:'s4',n:'Ceretta gambe intere',d:45,p:28},{id:'s5',n:'Laminazione ciglia',d:60,p:45},{id:'s6',n:'Massaggio rilassante',d:60,p:55}];
+ const open=[];let d=new Date();for(let i=0;open.length<5&&i<30;i++){const x=addD(d,i);if(hours[x.getDay()].on)open.push(key(x))}
+ const b=(name,tel,sid,date,time,status)=>({id:uid(),name,tel,sid,date,time,status,created:Date.now()});
+ return{salon:'Salone Bellezza',services,hours,closed:[],client:null,msgs:[],bookings:[
+  b('Martina Rossi','333 555 0142','s1',open[0],'10:00','ok'),b('Sara Bianchi','347 555 0188','s2',open[0],'15:30','ok'),
+  b('Laura Conti','320 555 0173','s5',open[1],'11:00','pending'),b('Chiara Esposito','339 555 0127','s3',open[2],'09:30','pending'),
+  b('Giulia Ferri','348 555 0161','s6',open[1],'16:00','ok'),b('Anna Greco','331 555 0119','s4',open[3],'14:30','ok')]};
+}
+let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||!S.services)S=seed();
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let C={tab:'book',sid:null,day:null,time:null,done:null};
+let O={tab:'req',day:today()};
+const svc=id=>S.services.find(s=>s.id===id)||{n:'Servizio rimosso',d:30,p:0};
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+
+function slots(k,dur){
+ const d=pk(k),h=S.hours[d.getDay()];if(!h.on||S.closed.includes(k))return[];
+ const f=toM(h.from),t=toM(h.to),bf=toM(h.bf||'00:00'),bt=toM(h.bt||'00:00');
+ const busy=S.bookings.filter(b=>b.date===k&&b.status!=='no').map(b=>[toM(b.time),toM(b.time)+svc(b.sid).d]);
+ const out=[];
+ for(let m=f;m+dur<=t;m+=30){
+  if(k===today()&&m<=nowM())continue;
+  if(bt>bf&&m<bt&&m+dur>bf)continue;
+  if(busy.some(([a,z])=>m<z&&m+dur>a))continue;
+  out.push(m)}
+ return out;
+}
+const days=n=>Array.from({length:n},(_,i)=>key(addD(new Date(),i)));
+
+/* ---------- client app ---------- */
+function myB(){return S.client?S.bookings.filter(b=>b.tel===S.client.tel).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)):[]}
+function myMsgs(){return S.client?S.msgs.filter(m=>m.tel===S.client.tel):[]}
+function renderClient(){
+ const sc=document.getElementById('scr'),tb=document.getElementById('ctabs');
+ if(!S.client){
+  tb.innerHTML='';
+  sc.innerHTML=`<div class="hello"><h2>Benvenuta da ${esc(S.salon)}</h2><p>Registrati una sola volta: poi potrai prenotare in pochi tocchi.</p></div>
+  <form id="reg"><label class="f" for="rn">Nome<input id="rn" required autocomplete="given-name"></label>
+  <label class="f" for="rc">Cognome<input id="rc" required autocomplete="family-name"></label>
+  <label class="f" for="rt">Numero di cellulare<input id="rt" required type="tel" inputmode="tel" autocomplete="tel" placeholder="333 123 4567"></label>
+  <button class="btn w">Registrati</button><p class="note">Useremo il numero solo per confermare gli appuntamenti e ricordarteli.</p></form>`;
+  sc.querySelector('#reg').onsubmit=e=>{e.preventDefault();const n=sc.querySelector('#rn').value.trim(),c=sc.querySelector('#rc').value.trim(),t=sc.querySelector('#rt').value.trim();
+   if(!n||!c||t.replace(/\D/g,'').length<9){toast('Controlla nome, cognome e numero');return}
+   S.client={nome:n,cognome:c,tel:t};save();toast(`Ciao ${n}, registrazione completata`);render()};
+  return}
+ const pend=myB().filter(b=>b.status==='pending').length,unread=myMsgs().length;
+ tb.innerHTML=[['book','Prenota',0],['mine','Appuntamenti',pend],['wa','Notifiche',unread]].map(([k,l,n])=>`<button data-ct="${k}" class="${C.tab===k?'on':''}">${l}${n?`<span class="dot">${n}</span>`:''}</button>`).join('');
+ if(C.tab==='book')sc.innerHTML=bookView();
+ if(C.tab==='mine')sc.innerHTML=mineView();
+ if(C.tab==='wa')sc.innerHTML=waView();
+}
+function bookView(){
+ if(C.done){const b=C.done;return`<div class="hello"><h2>Richiesta inviata</h2><p>Riceverai una notifica appena il salone conferma, e un promemoria un'ora prima.</p></div>
+  <div class="appt"><span class="pill p-pending">In attesa di conferma</span><h3>${esc(svc(b.sid).n)}</h3><p style="text-transform:capitalize">${esc(longD(b.date))}, ore ${esc(b.time)}</p></div>
+  <button class="btn w ghost" data-a="again">Prenota un altro servizio</button>`}
+ if(!C.sid)return`<div class="hello"><h2>Ciao ${esc(S.client.nome)}</h2><p>Che trattamento desideri?</p></div>`+
+  S.services.map(s=>`<button class="svc" data-s="${s.id}"><span><b>${esc(s.n)}</b><small>${s.d} minuti</small></span><span class="pr">€ ${s.p}</span></button>`).join('');
+ const s=svc(C.sid),list=days(21);
+ if(!C.day)C.day=list.find(k=>slots(k,s.d).length)||list[0];
+ const sl=slots(C.day,s.d);
+ return`<button class="back" data-a="svcback">‹ Cambia servizio</button>
+ <div class="svc on" style="margin-top:4px"><span><b>${esc(s.n)}</b><small>${s.d} minuti</small></span><span class="pr">€ ${s.p}</span></div>
+ <p class="lbl" style="display:block;margin-top:14px">Scegli il giorno</p>
+ <div class="days">${list.map(k=>{const d=pk(k),n=slots(k,s.d).length;return`<button class="day ${k===C.day?'on':''}" data-d="${k}" ${n?'':'disabled'}><small>${d.toLocaleDateString('it-IT',{weekday:'short'})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('it-IT',{month:'short'})}</small></button>`}).join('')}</div>
+ <p class="lbl" style="display:block;text-transform:capitalize">Orari liberi · ${esc(longD(C.day))}</p>
+ ${sl.length?`<div class="slots">${sl.map(m=>`<button class="slot ${C.time===fm(m)?'on':''}" data-t="${fm(m)}">${fm(m)}</button>`).join('')}</div>`:'<p class="empty">Nessun orario libero in questo giorno.</p>'}
+ <button class="btn w" data-a="send" ${C.time?'':'disabled'}>${C.time?`Richiedi ${esc(C.time)}`:'Scegli un orario'}</button>`;
+}
+function mineView(){
+ const L=myB();const lab={pending:'In attesa di conferma',ok:'Confermato',no:'Non disponibile'};
+ return`<h2 style="font-size:28px;margin:12px 0 14px">I tuoi appuntamenti</h2>`+(L.length?L.map(b=>`<div class="appt"><span class="pill p-${b.status}">${lab[b.status]}</span><h3>${esc(svc(b.sid).n)}</h3><p style="text-transform:capitalize">${esc(longD(b.date))}, ore ${esc(b.time)}</p>${b.status==='no'?'<p>Il salone non può accoglierti in questo orario: scegline un altro.</p>':''}</div>`).join(''):'<p class="empty">Non hai ancora prenotato nulla.</p>')+
+ `<p class="note">Registrata come ${esc(S.client.nome)} ${esc(S.client.cognome)} · ${esc(S.client.tel)}. <button class="back" data-a="logout">Cambia cliente</button></p>`;
+}
+function msgTime(m){const due=m.at>Date.now();const d=new Date(m.at);return{due,txt:(due?'Verrà inviato ':'')+d.toLocaleDateString('it-IT',{day:'numeric',month:'short'})+' alle '+fm(d.getHours()*60+d.getMinutes())}}
+function waView(){
+ const L=myMsgs().slice().sort((a,b)=>a.at-b.at);
+ return`<div class="wahead"><span class="av">${esc(S.salon[0])}</span>${esc(S.salon)}</div><div class="chat">`+(L.length?L.map(m=>{const t=msgTime(m);return`<div class="bub ${t.due?'sched':''}">${esc(m.text)}<small>${esc(t.txt)}</small></div>`}).join(''):`<p class="empty">Qui trovi le notifiche del salone: conferme e promemoria.</p>`)+`</div>`;
+}
+
+/* ---------- owner panel ---------- */
+function renderOwner(){
+ const pend=S.bookings.filter(b=>b.status==='pending').length;
+ document.getElementById('otabs').innerHTML=[['req','Richieste',pend],['cal','Calendario',0],['avail','Disponibilità',0],['svc','Servizi',0],['msg','Notifiche',0]].map(([k,l,n])=>`<button data-ot="${k}" class="${O.tab===k?'on':''}">${l}${n?`<span class="dot">${n}</span>`:''}</button>`).join('');
+ const ob=document.getElementById('ob');
+ ob.innerHTML={req:reqView,cal:calView,avail:availView,svc:svcView,msg:msgView}[O.tab]();
+}
+function reqView(){
+ const L=S.bookings.filter(b=>b.status==='pending').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ return`<h2>${L.length?`${L.length} ${L.length>1?'richieste aspettano':'richiesta aspetta'} la tua risposta`:'Nessuna richiesta in attesa'}</h2><p class="sub">Confermando, la cliente riceve subito una notifica sul telefono e un promemoria un'ora prima.</p>`+
+ (L.length?L.map(b=>{const s=svc(b.sid);return`<div class="req"><div class="t">${esc(b.time)}<small>${esc(shortD(b.date))}</small></div><div class="who"><b>${esc(b.name)}</b><span>${esc(s.n)} · ${s.d} min · <span style="white-space:nowrap">${esc(b.tel)}</span></span></div><div class="act"><button class="btn sm" data-ok="${b.id}">Conferma</button><button class="btn sm ghost" data-no="${b.id}">Rifiuta</button></div></div>`}).join(''):'<p class="empty">Quando una cliente prenota dall\'app, la richiesta compare qui.</p>');
+}
+function calView(){
+ const list=days(21),k=O.day,d=pk(k),h=S.hours[d.getDay()],closed=!h.on||S.closed.includes(k);
+ const L=S.bookings.filter(b=>b.date===k&&b.status!=='no').sort((a,b)=>a.time.localeCompare(b.time));
+ const tot=L.filter(b=>b.status==='ok').reduce((a,b)=>a+svc(b.sid).p,0);
+ return`<h2 style="text-transform:capitalize">${esc(longD(k))}</h2><p class="sub">${closed?'Salone chiuso':`Aperto ${esc(h.from)}–${esc(h.to)}${h.bt>h.bf?`, pausa ${esc(h.bf)}–${esc(h.bt)}`:''} · ${L.length} appuntamenti · € ${tot} confermati`}</p>
+ <div class="days">${list.map(x=>{const y=pk(x),n=S.bookings.filter(b=>b.date===x&&b.status!=='no').length;return`<button class="day ${x===k?'on':''}" data-od="${x}"><small>${y.toLocaleDateString('it-IT',{weekday:'short'})}</small><b>${y.getDate()}</b><small>${n?n+' app.':'–'}</small></button>`}).join('')}</div>
+ ${L.length?`<ul class="agenda">${L.map(b=>{const s=svc(b.sid);return`<li class="${b.status==='pending'?'pend':''}"><div class="h">${esc(b.time)}<small>${fm(toM(b.time)+s.d)}</small></div><div><b>${esc(b.name)}</b><div class="gap">${esc(s.n)} · ${esc(b.tel)}</div></div><span class="pill p-${b.status}">${b.status==='ok'?'Confermato':'Da confermare'}</span></li>`}).join('')}</ul>`:`<p class="empty">${closed?'Giornata di chiusura.':'Nessun appuntamento: tutta la giornata è libera.'}</p>`}
+ ${h.on?`<p class="row" style="margin-top:16px"><button class="btn sm ghost" data-close="${k}">${S.closed.includes(k)?'Riapri questa giornata':'Chiudi questa giornata (ferie, impegni)'}</button></p>`:''}`;
+}
+function availView(){
+ const order=[1,2,3,4,5,6,0];
+ return`<h2>Quando le clienti possono prenotare</h2><p class="sub">Le modifiche si vedono subito nell'app: gli orari liberi sono calcolati a passi di 30 minuti.</p>
+ <label class="f" for="salon" style="max-width:360px">Nome del salone<input id="salon" value="${esc(S.salon)}"></label>
+ <div class="scroll"><table class="hrs"><thead><tr><th>Giorno</th><th>Apertura</th><th>Chiusura</th><th>Pausa</th></tr></thead><tbody>
+ ${order.map(i=>{const h=S.hours[i],dis=h.on?'':'disabled';return`<tr><td><label class="tog"><input type="checkbox" data-h="${i}" data-f="on" ${h.on?'checked':''}>${WD[i]}</label></td>
+ <td><input type="time" step="1800" data-h="${i}" data-f="from" value="${h.from}" ${dis} aria-label="Apertura ${WD[i]}"></td><td><input type="time" step="1800" data-h="${i}" data-f="to" value="${h.to}" ${dis} aria-label="Chiusura ${WD[i]}"></td>
+ <td><span class="row" style="gap:4px;flex-wrap:nowrap"><input type="time" step="1800" data-h="${i}" data-f="bf" value="${h.bf}" ${dis} aria-label="Inizio pausa ${WD[i]}">–<input type="time" step="1800" data-h="${i}" data-f="bt" value="${h.bt}" ${dis} aria-label="Fine pausa ${WD[i]}"></span></td></tr>`}).join('')}
+ </tbody></table></div>
+ <p class="note">Giornate chiuse in via straordinaria: ${S.closed.length?S.closed.map(k=>esc(shortD(k))).join(', '):'nessuna'}. Le chiudi dal Calendario.</p>`;
+}
+function svcView(){
+ return`<h2>I tuoi servizi</h2><p class="sub">Nome, durata e prezzo che le clienti vedono nell'app.</p>
+ <div class="scroll"><table class="hrs svcs"><thead><tr><th>Servizio</th><th>Minuti</th><th>Prezzo €</th><th></th></tr></thead><tbody>
+ ${S.services.map(s=>`<tr><td><input data-sv="${s.id}" data-f="n" value="${esc(s.n)}" aria-label="Nome servizio"></td><td><input type="number" min="15" step="15" data-sv="${s.id}" data-f="d" value="${s.d}" aria-label="Durata"></td><td><input type="number" min="0" data-sv="${s.id}" data-f="p" value="${s.p}" aria-label="Prezzo"></td><td><button class="x" data-del="${s.id}" aria-label="Elimina">Elimina</button></td></tr>`).join('')}
+ </tbody></table></div><p class="row" style="margin-top:14px"><button class="btn sm" data-a="addsvc">Aggiungi servizio</button></p>`;
+}
+function msgView(){
+ const L=S.msgs.slice().sort((a,b)=>b.at-a.at);
+ return`<h2>Notifiche alle clienti</h2><p class="sub">Conferme, promemoria un'ora prima e avvisi di orario non disponibile. Arrivano sul telefono come notifiche dell'app, senza costi. In questo prototipo sono simulate.</p>`+
+ (L.length?L.map(m=>{const t=msgTime(m);return`<div class="log"><span class="pill ${t.due?'p-pending':'p-ok'}">${t.due?'Programmata':'Inviata'}</span> <b>a ${esc(m.name)}</b> <span class="gap" style="color:var(--soft);font-size:14px">${esc(t.txt)}</span><p>${esc(m.text)}</p></div>`}).join(''):'<p class="empty">Conferma una richiesta per vedere i messaggi che partono.</p>');
+}
+
+function decide(id,ok){
+ const b=S.bookings.find(x=>x.id===id);if(!b)return;
+ b.status=ok?'ok':'no';const s=svc(b.sid),first=b.name.split(' ')[0],when=longD(b.date);
+ const appt=pk(b.date);appt.setHours(0,toM(b.time),0,0);
+ if(ok){
+  S.msgs.push({tel:b.tel,name:b.name,at:Date.now(),text:`Appuntamento confermato: ${s.n}, ${dm(b.date)} ore ${b.time}. A presto!`});
+  S.msgs.push({tel:b.tel,name:b.name,at:Math.max(Date.now()+1000,appt.getTime()-3600000),text:`Promemoria: oggi alle ${b.time} ti aspettiamo per ${s.n}.`});
+ }else S.msgs.push({tel:b.tel,name:b.name,at:Date.now(),text:`${dm(b.date)} alle ${b.time} non riusciamo ad accoglierti. Tocca per scegliere un altro orario.`});
+ save();toast(ok?`Confermato: notifica inviata a ${first}`:`Rifiutato: ${first} è stata avvisata`);render();
+}
+function render(){renderClient();renderOwner()}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+ if(t.id==='sCli'||t.id==='sOwn'){document.getElementById('app').dataset.v=t.id==='sCli'?'cli':'own';document.getElementById('sCli').classList.toggle('on',t.id==='sCli');document.getElementById('sOwn').classList.toggle('on',t.id==='sOwn');return}
+ if(t.id==='reset'){S=seed();try{localStorage.removeItem(LS)}catch(_){}C={tab:'book',sid:null,day:null,time:null,done:null};O={tab:'req',day:today()};render();toast('Dati di esempio ripristinati');return}
+ if(ds.ct){C.tab=ds.ct;C.done=null;}
+ else if(ds.s){C.sid=ds.s;C.day=null;C.time=null}
+ else if(ds.d){C.day=ds.d;C.time=null}
+ else if(ds.t){C.time=ds.t}
+ else if(ds.a==='svcback'){C.sid=null;C.time=null}
+ else if(ds.a==='again'){C.done=null;C.sid=null;C.time=null}
+ else if(ds.a==='logout'){S.client=null;save();C={tab:'book',sid:null,day:null,time:null,done:null}}
+ else if(ds.a==='send'){if(!C.time||!slots(C.day,svc(C.sid).d).includes(toM(C.time))){toast('Orario non più libero, scegline un altro');C.time=null}else{const b={id:uid(),name:`${S.client.nome} ${S.client.cognome}`,tel:S.client.tel,sid:C.sid,date:C.day,time:C.time,status:'pending',created:Date.now()};S.bookings.push(b);save();C.done=b;C.time=null;toast('Nuova richiesta nel pannello del salone')}}
+ else if(ds.ot){O.tab=ds.ot}
+ else if(ds.od){O.day=ds.od}
+ else if(ds.ok){decide(ds.ok,true);return}
+ else if(ds.no){decide(ds.no,false);return}
+ else if(ds.close){const i=S.closed.indexOf(ds.close);i<0?S.closed.push(ds.close):S.closed.splice(i,1);save()}
+ else if(ds.del){if(S.services.length>1){S.services=S.services.filter(s=>s.id!==ds.del);save()}}
+ else if(ds.a==='addsvc'){S.services.push({id:uid(),n:'Nuovo servizio',d:30,p:20});save()}
+ else return;
+ render();
+});
+document.addEventListener('change',e=>{
+ const t=e.target,ds=t.dataset;
+ if(ds.h!==undefined){const h=S.hours[+ds.h];if(ds.f==='on')h.on=t.checked;else if(t.value)h[ds.f]=t.value;save();render()}
+ else if(ds.sv){const s=S.services.find(x=>x.id===ds.sv);if(!s)return;s[ds.f]=ds.f==='n'?(t.value.trim()||s.n):Math.max(ds.f==='d'?15:0,+t.value||0);save();renderClient()}
+ else if(t.id==='salon'){S.salon=t.value.trim()||S.salon;save();renderClient()}
+});
+const tick=()=>{const d=new Date();document.getElementById('clock').textContent=`${d.getHours()}:${pad(d.getMinutes())}`};
+tick();setInterval(tick,30000);
+render();
+}
+</script>
+</body>
+</html>

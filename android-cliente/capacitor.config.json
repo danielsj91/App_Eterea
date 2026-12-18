@@ -1,0 +1,6 @@
+{
+  "appId": "it.eterea.clienti",
+  "appName": "Eterea",
+  "webDir": "www",
+  "android": { "backgroundColor": "#7a1f3d" }
+}
